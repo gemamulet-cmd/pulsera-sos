@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "author": "Gema Mulet",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": -38.4, "left": 148.84, "attrs": {} },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn1",
+      "top": 6.2,
+      "left": 9.6,
+      "attrs": { "color": "green", "xray": "1" }
+    },
+    { "type": "wokwi-led", "id": "led1", "top": 54, "left": -44.2, "attrs": { "color": "red" } },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": 128.75,
+      "left": -28.8,
+      "attrs": { "value": "330" }
+    }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "btn1:1.r", "esp:18", "green", [ "v-67.2", "h192.2", "v115.2" ] ],
+    [ "btn1:2.r", "esp:GND.1", "black", [ "h38.6", "v77" ] ],
+    [ "esp:23", "r1:2", "green", [ "h28.8", "v182.4", "h-249.6" ] ],
+    [ "r1:1", "led1:A", "red", [ "v0" ] ],
+[ "led1:C", "esp:GND.2", "black", [ "v-134.4", "h297.6", "v28.8" ] ]
+],
+  "dependencies": {}
+}
