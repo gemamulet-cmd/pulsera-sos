@@ -182,3 +182,59 @@ input {
 .alerta h3 {
     color: #C62828;
 }
+/* Estados del panel familiar */
+
+.panel .alerta-registrada {
+    border-left-color: #dc2626;
+    --color-estado: #b91c1c;
+    --fondo-estado: #fee2e2;
+}
+
+.panel .alerta-en_atencion {
+    border-left-color: #d97706;
+    --color-estado: #92400e;
+    --fondo-estado: #fef3c7;
+}
+
+.panel .alerta-en_camino {
+    border-left-color: #2563eb;
+    --color-estado: #1e40af;
+    --fondo-estado: #dbeafe;
+}
+
+.panel .alerta-resuelta {
+    border-left-color: #16a34a;
+    --color-estado: #166534;
+    --fondo-estado: #dcfce7;
+}
+
+.panel .alerta h3 {
+    color: var(--color-estado, #172b4d);
+}
+
+.estado-alerta {
+    background: var(--fondo-estado, #eeeeee);
+    color: var(--color-estado, #172b4d);
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+#familiar {
+    width: 100%;
+    padding: 14px;
+    margin-top: 12px;
+    font-size: 18px;
+    border: 1px solid #cccccc;
+    border-radius: 8px;
+    background: white;
+}
+
+.panel .boton-secundario {
+    text-align: center;
+}
+
+#mensaje-atencion {
+    font-weight: bold;
+    margin-top: 12px;
+}

@@ -113,3 +113,15 @@ pero todavía no envía alertas reales.
 
 Se completó la primera versión integrada
 del prototipo de software en entorno local.
+### Seguimiento y coordinación familiar
+
+- Migración de la base de datos de alertas.
+- Registro y validación de coordenadas simuladas.
+- Integración de enlaces a Google Maps.
+- Asignación exclusiva de un familiar responsable.
+- Implementación de cambios de estado.
+- Registro de fechas de atención, salida y resolución.
+- Confirmación antes del cierre de una emergencia.
+- Diferenciación visual de estados.
+- Ordenamiento de alertas por prioridad.
+- Ejecución de 16 pruebas funcionales documentadas.

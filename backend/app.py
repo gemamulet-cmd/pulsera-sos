@@ -8,9 +8,10 @@ from database import (
     listar_alertas,
     crear_tabla_contactos,
     registrar_contacto,
-    listar_contactos
+    listar_contactos,
+    tomar_alerta,
+    actualizar_estado_alerta
 )
-
 app = Flask(__name__)
 @app.route("/")
 def inicio():
@@ -40,20 +41,133 @@ def crear_alerta():
     dispositivo = dispositivo.strip()
     fecha = datetime.now(timezone.utc).isoformat()
 
-    id_alerta = registrar_alerta(dispositivo, fecha)
+    ubicacion = {}
+    advertencia = None
 
-    return jsonify({
+    recibida = datos.get("ubicacion")
+
+    if recibida is not None:
+
+        if isinstance(recibida, dict):
+            latitud = recibida.get("latitud")
+            longitud = recibida.get("longitud")
+            precision = recibida.get("precision_m")
+
+            if (
+                type(latitud) in (int, float)
+                and type(longitud) in (int, float)
+                and -90 <= latitud <= 90
+                and -180 <= longitud <= 180
+            ):
+                ubicacion = {
+                    "latitud": latitud,
+                    "longitud": longitud,
+                    "fecha_ubicacion": fecha,
+                    "precision_m": (
+                        precision
+                        if type(precision) in (int, float)
+                        and 0 <= precision < float("inf")
+                        else None
+                    ),
+                    "origen_ubicacion": "simulada"
+                }
+
+            else:
+                advertencia = "Coordenadas inválidas"
+
+        else:
+            advertencia = "Formato de ubicación inválido"
+
+    id_alerta = registrar_alerta(
+        dispositivo, fecha, ubicacion
+    )
+
+    respuesta = {
         "id": id_alerta,
         "dispositivo": dispositivo,
         "fecha": fecha,
-        "estado": "registrada"
-    }), 201
+        "estado": "registrada",
+        **ubicacion
+    }
 
+    if advertencia:
+        respuesta["advertencia"] = advertencia
+
+    return jsonify(respuesta), 201
 
 @app.route("/api/alertas", methods=["GET"])
 def obtener_alertas():
     return jsonify(listar_alertas())
+@app.route("/api/alertas/<int:id_alerta>/atender",
+           methods=["PATCH"])
+def atender_alerta(id_alerta):
+    datos = request.get_json(silent=True)
 
+    if not isinstance(datos, dict):
+        return jsonify({"error": "JSON inválido"}), 400
+
+    id_contacto = datos.get("contacto_id")
+
+    if type(id_contacto) is not int or id_contacto <= 0:
+        return jsonify({
+            "error": "Contacto obligatorio"
+        }), 400
+
+    fecha = datetime.now(timezone.utc).isoformat()
+
+    alerta, error = tomar_alerta(
+        id_alerta, id_contacto, fecha
+    )
+
+    if error:
+        codigos = {
+            "Alerta no encontrada": 404,
+            "Contacto no autorizado": 403,
+            "La alerta ya tiene responsable": 409,
+            "Estado no válido": 409
+        }
+
+        return jsonify({"error": error}), codigos.get(error, 400)
+
+    return jsonify(alerta), 200
+@app.route("/api/alertas/<int:id_alerta>/estado",
+           methods=["PATCH"])
+def cambiar_estado_alerta(id_alerta):
+    datos = request.get_json(silent=True)
+
+    if not isinstance(datos, dict):
+        return jsonify({"error": "JSON inválido"}), 400
+
+    id_contacto = datos.get("contacto_id")
+    nuevo_estado = datos.get("estado")
+
+    if type(id_contacto) is not int or id_contacto <= 0:
+        return jsonify({"error": "Contacto obligatorio"}), 400
+
+    if nuevo_estado not in ("en_camino", "resuelta"):
+        return jsonify({"error": "Estado inválido"}), 400
+
+    fecha = datetime.now(timezone.utc).isoformat()
+
+    alerta, error = actualizar_estado_alerta(
+        id_alerta,
+        id_contacto,
+        nuevo_estado,
+        fecha
+    )
+
+    if error:
+        codigos = {
+            "Alerta no encontrada": 404,
+            "Solo el responsable puede actualizar": 403,
+            "Cambio de estado no permitido": 409
+        }
+
+        return jsonify({
+            "error": error
+        }), codigos.get(error, 400)
+
+    return jsonify(alerta), 200
 @app.route("/api/contactos", methods=["POST"])
 def crear_contacto():
     datos = request.get_json(silent=True)
