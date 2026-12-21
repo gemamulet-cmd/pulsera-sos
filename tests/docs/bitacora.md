@@ -1,0 +1,69 @@
+
+# Bitácora de desarrollo - Pulsera SOS
+
+## Jornada 1 - 20/12/2026
+
+Desarrolladora: Gema Mulet
+Evento: Cosmo Hacks 2026
+Ubicación: San Juan, Argentina
+
+### Electrónica
+- Simulación de ESP32 DevKit C V4 en Wokwi.
+- Pulsador SOS conectado al GPIO 18.
+- LED rojo conectado al GPIO 23.
+- Resistencia de 330 ohmios.
+- Apagado automático del LED a los 3 segundos.
+
+### Programación
+- Lectura de entradas digitales.
+- Control de salidas digitales.
+- Detección de cambios de estado.
+- Temporización mediante millis().
+- Corrección de mensajes SOS repetidos.
+
+### Incidencias resueltas
+- Polaridad invertida del LED.
+- Error de sintaxis JSON.
+- Activación accidental del modo de contornos en Figma.
+
+### Control de versiones
+- Creación del repositorio público.
+- Documentación README.
+- Subida de firmware y circuito.
+- Registro de pruebas funcionales.
+
+### Diseño UX/UI
+- Diseño de pantalla inicial.
+- Diseño de solicitud SOS pendiente.
+- Botón de emergencia de alto contraste.
+- Prototipo interactivo mediante Figma.
+
+### Pruebas de navegación
+
+| ID | Prueba | Estado |
+|---|---|---|
+| UI-001 | Visualizar pantalla inicial | PASS |
+| UI-002 | Pulsar SOS | PASS |
+| UI-003 | Visualizar solicitud pendiente | PASS |
+| UI-004 | Cancelar y regresar al inicio | PASS |
+
+### Próximas tareas
+- Backend Python y Flask.
+- Base de datos SQLite.
+- Aplicación móvil.
+- Integración Bluetooth.
+- Montaje físico.
+- Diseño de carcasa 3D.
+- Pruebas integrales.
+
+### Uso de IA
+
+ChatGPT colaboró en orientación técnica,
+explicaciones, generación de código, resolución
+de errores, diseño y documentación.
+
+### Limitaciones
+
+El circuito se probó en simulación.
+Figma permite probar la navegación visual,
+pero todavía no envía alertas reales.
