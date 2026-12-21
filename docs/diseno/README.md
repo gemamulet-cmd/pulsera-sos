@@ -11,11 +11,11 @@ Diseñado en Figma el 20/12/2026.
 
 ### Inicio del adulto mayor
 
-![Pantalla inicial](01-inicio-adulto-mayor.png)
+![Pantalla inicial](01.%20Inicio%20adulto%20mayor.png)
 
 ### Solicitud de emergencia
 
-![Solicitud SOS](02-solicitud-sos.png)
+![Solicitud SOS](02.%20Solicitud%20SOS.png)
 
 ## Criterios de diseño
 
