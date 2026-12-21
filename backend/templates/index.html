@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pulsera SOS</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='estilos.css') }}">
+
+    <script defer
+            src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+
+<body>
+    <main class="contenedor">
+
+        <h1>PULSERA SOS</h1>
+
+        <div id="estado" class="estado" role="status">
+            Comprobando servidor...
+        </div>
+
+        <button id="boton-sos" class="boton-sos" disabled>
+            <strong>SOS</strong>
+            PEDIR AYUDA
+        </button>
+
+        <p id="mensaje" role="status">
+            Modo demostración. No envía avisos reales.
+        </p>
+
+        <button id="volver" class="boton-secundario" hidden>
+            VOLVER AL INICIO
+        </button>
+
+        <div id="menu">
+            <button class="boton-secundario" disabled>
+                MIS CONTACTOS
+            </button>
+
+            <button class="boton-secundario" disabled>
+                CONFIGURACIÓN
+            </button>
+
+            <p>Funciones en desarrollo</p>
+        </div>
+
+        <a href="/api/alertas" target="_blank" rel="noopener">
+            Ver registros de prueba
+        </a>
+
+    </main>
+</body>
+</html>

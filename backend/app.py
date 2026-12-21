@@ -1,10 +1,12 @@
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, render_template
 from datetime import datetime, timezone
 from database import crear_tabla, registrar_alerta, listar_alertas
 
 app = Flask(__name__)
-
+@app.route("/")
+def inicio():
+    return render_template("index.html")
 
 @app.route("/api/salud", methods=["GET"])
 def verificar_servidor():

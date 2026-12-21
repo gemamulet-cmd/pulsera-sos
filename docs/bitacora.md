@@ -78,3 +78,12 @@ pero todavía no envía alertas reales.
 - Validación de datos de entrada.
 - Ejecución de pruebas funcionales.
 - Configuración de dependencias y .gitignore.
+### Integración del frontend
+
+- Implementación de la interfaz con HTML y CSS.
+- Integración de JavaScript con la API REST.
+- Adaptación del diseño creado en Figma.
+- Registro de alertas mediante el botón SOS.
+- Verificación de registros en SQLite.
+- Ejecución de pruebas de integración.
+- Primera demostración funcional del software.

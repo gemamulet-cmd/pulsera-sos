@@ -1,0 +1,98 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #F7F9FC;
+    color: #172B4D;
+}
+
+.contenedor {
+    max-width: 390px;
+    min-height: 100vh;
+    margin: auto;
+    padding: 32px 24px;
+    text-align: center;
+}
+
+h1 {
+    font-size: 32px;
+    text-align: left;
+}
+
+.estado {
+    background: #E4F3E8;
+    color: #166534;
+    border-radius: 16px;
+    padding: 22px 12px;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.estado.pendiente {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.boton-sos {
+    width: 230px;
+    height: 230px;
+    max-width: 100%;
+    border: none;
+    border-radius: 50%;
+    background: #C62828;
+    color: white;
+    margin: 48px auto 16px;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.boton-sos strong {
+    display: block;
+    font-size: 64px;
+    margin-bottom: 12px;
+}
+
+.boton-sos.procesando {
+    background: #FDE8E8;
+    color: #C62828;
+}
+
+.boton-secundario {
+    width: 100%;
+    padding: 18px 8px;
+    margin-bottom: 16px;
+    background: white;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    color: #172B4D;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+}
+
+.boton-secundario:disabled {
+    opacity: 0.65;
+}
+
+button:focus-visible {
+    outline: 3px solid #172B4D;
+    outline-offset: 4px;
+}
+
+#mensaje {
+    font-size: 17px;
+    line-height: 1.5;
+    margin-bottom: 24px;
+}
+
+a {
+    color: #172B4D;
+}
