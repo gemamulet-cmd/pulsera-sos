@@ -150,3 +150,35 @@ input {
     border-radius: 8px;
     cursor: pointer;
 }
+
+.panel {
+    max-width: 650px;
+}
+
+.resumen-panel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 24px 0;
+}
+
+.tarjeta {
+    background: white;
+    border: 1px solid #CBD5E1;
+    border-radius: 12px;
+    padding: 16px;
+}
+
+.tarjeta strong {
+    font-size: 36px;
+}
+
+.alerta {
+    border-left: 6px solid #C62828;
+    margin-bottom: 16px;
+    text-align: left;
+}
+
+.alerta h3 {
+    color: #C62828;
+}

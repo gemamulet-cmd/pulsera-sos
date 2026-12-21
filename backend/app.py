@@ -117,6 +117,10 @@ def obtener_contactos():
 def contactos():
     return render_template("contactos.html")
 
+@app.route("/panel")
+def panel():
+    return render_template("panel.html")
+
 if __name__ == "__main__":
     crear_tabla()
     crear_tabla_contactos()

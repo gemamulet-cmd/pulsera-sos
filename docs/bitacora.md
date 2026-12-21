@@ -98,3 +98,18 @@ pero todavía no envía alertas reales.
 - Prevención de duplicados.
 - Validación de números telefónicos.
 - Ejecución de seis pruebas funcionales exitosas.
+### Panel familiar
+
+- Implementación de interfaz para familiares.
+- Visualización de alertas registradas.
+- Contadores de alertas y contactos.
+- Actualización automática cada cinco segundos.
+- Detección de interrupción del servidor.
+- Recuperación automática de conexión.
+- Verificación de persistencia de datos.
+- Demostración integrada de los módulos de software.
+
+### Cierre de jornada
+
+Se completó la primera versión integrada
+del prototipo de software en entorno local.

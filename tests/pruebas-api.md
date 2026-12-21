@@ -18,7 +18,7 @@
 | API-003 | Registro de alerta SOS | PASS |
 | API-004 | Recuperación de alertas | PASS |
 | API-005 | Validación de dispositivo obligatorio | PASS |
-| API-006 | Persistencia tras reiniciar | Pendiente de confirmación |
+| API-006 | Persistencia tras reiniciar | PASS |
 
 ## Observaciones
 
