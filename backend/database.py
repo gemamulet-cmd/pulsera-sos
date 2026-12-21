@@ -43,3 +43,39 @@ def listar_alertas():
         """)
 
         return [dict(fila) for fila in cursor.fetchall()]
+
+def crear_tabla_contactos():
+    with closing(conectar()) as conexion:
+        conexion.execute("""
+            CREATE TABLE IF NOT EXISTS contactos (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                dispositivo TEXT NOT NULL,
+                nombre TEXT NOT NULL,
+                telefono TEXT NOT NULL,
+                UNIQUE(dispositivo, telefono)
+            )
+        """)
+        conexion.commit()
+
+
+def registrar_contacto(dispositivo, nombre, telefono):
+    with closing(conectar()) as conexion:
+        cursor = conexion.execute("""
+            INSERT INTO contactos
+            (dispositivo, nombre, telefono)
+            VALUES (?, ?, ?)
+        """, (dispositivo, nombre, telefono))
+
+        conexion.commit()
+        return cursor.lastrowid
+
+
+def listar_contactos(dispositivo):
+    with closing(conectar()) as conexion:
+        cursor = conexion.execute("""
+            SELECT * FROM contactos
+            WHERE dispositivo = ?
+            ORDER BY nombre
+        """, (dispositivo,))
+
+        return [dict(fila) for fila in cursor.fetchall()]

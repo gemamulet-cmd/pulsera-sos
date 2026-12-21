@@ -87,3 +87,14 @@ pero todavía no envía alertas reales.
 - Verificación de registros en SQLite.
 - Ejecución de pruebas de integración.
 - Primera demostración funcional del software.
+## Jornada 2 - 21/12/2026
+
+### Gestión de contactos de emergencia
+
+- Creación de tabla de contactos en SQLite.
+- Relación de contactos con dispositivos.
+- Implementación de endpoints GET y POST.
+- Desarrollo de interfaz para registrar contactos.
+- Prevención de duplicados.
+- Validación de números telefónicos.
+- Ejecución de seis pruebas funcionales exitosas.

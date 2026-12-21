@@ -96,3 +96,57 @@ button:focus-visible {
 a {
     color: #172B4D;
 }
+a.boton-secundario {
+    display: block;
+    text-decoration: none;
+}
+
+#lista-contactos {
+    list-style: none;
+    padding: 0;
+}
+
+#lista-contactos li {
+    background: white;
+    border: 1px solid #CBD5E1;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 12px;
+    text-align: left;
+    font-size: 20px;
+    overflow-wrap: anywhere;
+}
+
+#lista-contactos p {
+    margin-bottom: 0;
+}
+
+form {
+    text-align: left;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin: 12px 0 8px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    font-size: 18px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+}
+
+.boton-primario {
+    width: 100%;
+    background: #172B4D;
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 18px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}

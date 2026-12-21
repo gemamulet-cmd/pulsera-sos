@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis contactos - Pulsera SOS</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='estilos.css') }}">
+
+    <script defer
+            src="{{ url_for('static', filename='contactos.js') }}">
+    </script>
+</head>
+
+<body>
+    <main class="contenedor">
+
+        <h1>MIS CONTACTOS</h1>
+
+        <p>Personas de confianza</p>
+
+        <p id="estado-lista" role="status"></p>
+
+        <ul id="lista-contactos"></ul>
+
+        <h2>Agregar contacto</h2>
+
+        <form id="formulario-contacto">
+
+            <label for="nombre">Nombre</label>
+
+            <input id="nombre" type="text"
+                   placeholder="Nombre del contacto"
+                   maxlength="100" required>
+
+            <label for="telefono">Teléfono</label>
+
+            <input id="telefono" type="tel"
+                   placeholder="+549..."
+                   maxlength="16" required>
+
+            <p>Ingresá el número con código de país.</p>
+            <p>Usá solamente datos ficticios.</p>
+
+            <button id="guardar-contacto"
+                    class="boton-primario" type="submit">
+                GUARDAR CONTACTO
+            </button>
+
+        </form>
+
+        <p id="mensaje-contacto" role="status"></p>
+
+        <a class="boton-secundario" href="/">
+            VOLVER AL INICIO
+        </a>
+
+    </main>
+</body>
+</html>
