@@ -67,3 +67,14 @@ de errores, diseño y documentación.
 El circuito se probó en simulación.
 Figma permite probar la navegación visual,
 pero todavía no envía alertas reales.
+
+### Desarrollo del backend
+
+- Configuración del entorno virtual de Python.
+- Instalación de Flask.
+- Implementación de la API REST.
+- Integración con SQLite.
+- Registro y consulta de alertas SOS.
+- Validación de datos de entrada.
+- Ejecución de pruebas funcionales.
+- Configuración de dependencias y .gitignore.
