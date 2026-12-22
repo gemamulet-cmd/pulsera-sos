@@ -41,6 +41,19 @@ def crear_alerta():
     dispositivo = dispositivo.strip()
     fecha = datetime.now(timezone.utc).isoformat()
 
+    evento_id = datos.get("evento_id")
+
+    if "evento_id" in datos:
+        if (
+            not isinstance(evento_id, str)
+            or not re.fullmatch(
+                r"[A-Za-z0-9_-]{1,100}", evento_id
+            )
+        ):
+            return jsonify({
+                "error": "Identificador de evento inválido"
+            }), 400
+
     ubicacion = {}
     advertencia = None
 
@@ -78,15 +91,23 @@ def crear_alerta():
         else:
             advertencia = "Formato de ubicación inválido"
 
-    id_alerta = registrar_alerta(
-        dispositivo, fecha, ubicacion
+    alerta, creada = registrar_alerta(
+    dispositivo, fecha, ubicacion, evento_id
     )
 
+    if not creada:
+        return jsonify({
+            **alerta,
+            "repetida": True
+        }), 200
+
     respuesta = {
-        "id": id_alerta,
+        "id": alerta["id"],
         "dispositivo": dispositivo,
-        "fecha": fecha,
-        "estado": "registrada",
+        "fecha": alerta["fecha"],
+        "estado": alerta["estado"],
+        "evento_id": evento_id,
+        "repetida": False,
         **ubicacion
     }
 

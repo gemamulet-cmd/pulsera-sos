@@ -33,7 +33,8 @@ def crear_tabla():
             "responsable_nombre": "TEXT",
             "fecha_atencion": "TEXT",
             "fecha_en_camino": "TEXT",
-            "fecha_resolucion": "TEXT"
+           "fecha_resolucion": "TEXT",
+"evento_id": "TEXT"
         }
 
         existentes = {
@@ -49,40 +50,62 @@ def crear_tabla():
                     f"ALTER TABLE alertas "
                     f"ADD COLUMN {nombre} {tipo}"
                 )
-
+        conexion.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_alerta_evento
+            ON alertas (dispositivo, evento_id)
+        """)
         conexion.commit()
 
 
-def registrar_alerta(dispositivo, fecha, ubicacion=None):
+def registrar_alerta(dispositivo, fecha, ubicacion=None,
+                     evento_id=None):
+
     ubicacion = ubicacion or {}
 
     with closing(conectar()) as conexion:
-        cursor = conexion.execute("""
-            INSERT INTO alertas (
+        with conexion:
+            conexion.execute("BEGIN IMMEDIATE")
+
+            if evento_id is not None:
+                existente = conexion.execute("""
+                    SELECT * FROM alertas
+                    WHERE dispositivo = ? AND evento_id = ?
+                """, (dispositivo, evento_id)).fetchone()
+
+                if existente is not None:
+                    return dict(existente), False
+
+            cursor = conexion.execute("""
+                INSERT INTO alertas (
+                    dispositivo,
+                    fecha,
+                    estado,
+                    latitud,
+                    longitud,
+                    fecha_ubicacion,
+                    precision_m,
+                    origen_ubicacion,
+                    evento_id
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
                 dispositivo,
                 fecha,
-                estado,
-                latitud,
-                longitud,
-                fecha_ubicacion,
-                precision_m,
-                origen_ubicacion
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        """, (
-            dispositivo,
-            fecha,
-            "registrada",
-            ubicacion.get("latitud"),
-            ubicacion.get("longitud"),
-            ubicacion.get("fecha_ubicacion"),
-            ubicacion.get("precision_m"),
-            ubicacion.get("origen_ubicacion")
-        ))
+                "registrada",
+                ubicacion.get("latitud"),
+                ubicacion.get("longitud"),
+                ubicacion.get("fecha_ubicacion"),
+                ubicacion.get("precision_m"),
+                ubicacion.get("origen_ubicacion"),
+                evento_id
+            ))
 
-        conexion.commit()
-        return cursor.lastrowid
+            alerta = conexion.execute("""
+                SELECT * FROM alertas
+                WHERE id = ?
+            """, (cursor.lastrowid,)).fetchone()
 
+            return dict(alerta), True
 
 def listar_alertas():
     with closing(conectar()) as conexion:

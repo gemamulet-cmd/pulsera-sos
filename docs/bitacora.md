@@ -125,3 +125,18 @@ del prototipo de software en entorno local.
 - Diferenciación visual de estados.
 - Ordenamiento de alertas por prioridad.
 - Ejecución de 16 pruebas funcionales documentadas.
+### Simulación de comunicación y recuperación de alertas
+
+- Implementación del simulador de pulsera y celular.
+- Envío de solicitudes HTTP al servidor Flask.
+- Migración de base de datos con identificador de evento.
+- Generación automática de UUID.
+- Implementación de idempotencia.
+- Almacenamiento local de alertas pendientes mediante SQLite.
+- Reintentos automáticos ante fallos de conexión.
+- Recuperación de solicitudes después de cerrar el simulador.
+- Simulación de confirmación perdida sin duplicar alertas.
+- Ejecución de diez casos de prueba funcionales.
+
+Resultado: integración local funcional del simulador,
+backend, bases de datos y panel familiar.

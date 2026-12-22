@@ -1,0 +1,119 @@
+import json
+import time
+from uuid import uuid4
+from urllib.request import Request, urlopen
+from urllib.error import HTTPError, URLError
+from cola import (
+    crear_cola,
+    guardar_pendiente,
+    listar_pendientes,
+    eliminar_pendiente
+)
+
+API_URL = "http://127.0.0.1:5000/api/alertas"
+DISPOSITIVO = "pulsera-demo-001"
+
+
+def enviar_alerta(datos):
+    solicitud = Request(
+        API_URL,
+        data=json.dumps(datos).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST"
+    )
+
+    try:
+        with urlopen(solicitud, timeout=10) as respuesta:
+            resultado = json.loads(respuesta.read())
+
+            if (
+                respuesta.status not in (200, 201)
+                or not isinstance(resultado, dict)
+                or resultado.get("evento_id") != datos["evento_id"]
+                or resultado.get("dispositivo") != datos["dispositivo"]
+                or type(resultado.get("id")) is not int
+                or resultado["id"] <= 0
+            ):
+                print("Confirmación inválida.")
+                return "pendiente"
+
+            print("Alerta confirmada por el servidor.")
+            print("ID de alerta:", resultado["id"])
+            print("Repetida:", resultado.get("repetida"))
+
+            return "confirmada"
+
+    except HTTPError as error:
+        print("Error del servidor:", error.code)
+
+        if 400 <= error.code < 500 and error.code not in (408, 429):
+            return "rechazada"
+
+    except (URLError, OSError, ValueError):
+        print("No se pudo confirmar el envío.")
+
+    return "pendiente"
+
+
+def activar_sos():
+    evento_id = str(uuid4())
+
+    datos = {
+        "dispositivo": DISPOSITIVO,
+        "evento_id": evento_id,
+        "ubicacion": {
+            "latitud": -31.54,
+            "longitud": -68.53,
+            "precision_m": 15
+        }
+    }
+
+    print("\n[PULSERA] Botón SOS presionado.")
+    print("[BLUETOOTH SIMULADO] Señal recibida.")
+    print("Evento:", evento_id)
+
+    guardar_pendiente(datos)
+    print("Alerta guardada localmente.")
+
+
+def procesar_cola():
+    while True:
+        pendientes = listar_pendientes()
+
+        if not pendientes:
+            print("No quedan alertas pendientes.")
+            break
+
+        print("\nAlertas pendientes:", len(pendientes))
+
+        for datos in pendientes:
+            resultado = enviar_alerta(datos)
+
+            if resultado == "confirmada":
+                eliminar_pendiente(datos["evento_id"])
+
+            elif resultado == "rechazada":
+                print("Alerta conservada. Requiere revisión.")
+                return
+
+        if listar_pendientes():
+            print("Reintentando en 5 segundos...")
+            time.sleep(5)
+
+
+if __name__ == "__main__":
+    try:
+        crear_cola()
+
+        print("=== SIMULADOR PULSERA SOS ===")
+        print("Modo demostración")
+
+        if not listar_pendientes():
+            input("Presioná ENTER para activar SOS...")
+            activar_sos()
+
+        procesar_cola()
+
+    except KeyboardInterrupt:
+        print("\nSimulador detenido.")
+        print("Las alertas guardadas y no confirmadas se conservan.")
