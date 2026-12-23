@@ -152,3 +152,12 @@ backend, bases de datos y panel familiar.
 - Corrección de advertencias de Python y Pylance.
 
 Resultado: 2 pruebas automatizadas aprobadas.
+### Automatización de pruebas web
+
+- Corrección del defecto UI-08.
+- Integración de Playwright para pruebas de navegador.
+- Validación de idempotencia desde la interfaz web.
+- Creación de requirements-dev.txt.
+- Ejecución conjunta de pruebas de regresión.
+
+Resultado: 3 pruebas automatizadas aprobadas.

@@ -4,39 +4,94 @@ const mensaje = document.getElementById("mensaje");
 const volver = document.getElementById("volver");
 const menu = document.getElementById("menu");
 
+const DISPOSITIVO = "pulsera-demo-001";
+const CLAVE_EVENTO = "sos-pendiente-" + DISPOSITIVO;
+
 
 async function verificarServidor() {
     boton.disabled = true;
 
+    let pendiente;
+
     try {
-        const respuesta = await fetch("/api/salud");
+        pendiente = localStorage.getItem(CLAVE_EVENTO);
+    } catch (error) {
+        estado.textContent = "ALMACENAMIENTO NO DISPONIBLE";
+        estado.classList.add("pendiente");
+        mensaje.textContent =
+            "No se puede guardar una solicitud en este navegador.";
+        return;
+    }
+
+    try {
+        const respuesta = await fetch("/api/salud", {
+            cache: "no-store"
+        });
 
         if (!respuesta.ok) {
             throw new Error("Servidor no disponible");
         }
 
-        estado.textContent = "SERVIDOR ACTIVO";
-        estado.classList.remove("pendiente");
+        if (pendiente) {
+            estado.textContent = "SOLICITUD PENDIENTE";
+            estado.classList.add("pendiente");
+            mensaje.textContent =
+                "Presioná SOS para reintentar la misma solicitud.";
+        } else {
+            estado.textContent = "SERVIDOR ACTIVO";
+            estado.classList.remove("pendiente");
+        }
+
         boton.disabled = false;
 
     } catch (error) {
         estado.textContent = "SIN CONEXIÓN";
         estado.classList.add("pendiente");
-        mensaje.textContent =
-            "Servidor no disponible. Actualizá la página.";
+
+        mensaje.textContent = pendiente
+            ? "La solicitud sigue guardada. Actualizá la página."
+            : "Servidor no disponible. Actualizá la página.";
     }
 }
 
 
 boton.addEventListener("click", async () => {
+    if (boton.disabled) return;
 
     boton.disabled = true;
+
+    let eventoId;
+
+    try {
+        eventoId = localStorage.getItem(CLAVE_EVENTO);
+
+        if (!eventoId) {
+            eventoId = crypto.randomUUID();
+            localStorage.setItem(CLAVE_EVENTO, eventoId);
+        }
+
+    } catch (error) {
+        estado.textContent = "NO SE PUDO PREPARAR LA ALERTA";
+        estado.classList.add("pendiente");
+
+        mensaje.textContent =
+            "No se pudo guardar la solicitud. No se envió.";
+
+        boton.disabled = false;
+        return;
+    }
+
     boton.classList.add("procesando");
     estado.classList.add("pendiente");
 
     estado.textContent = "REGISTRANDO SOLICITUD";
     mensaje.textContent = "Procesando alerta...";
     menu.hidden = true;
+
+    const controlador = new AbortController();
+    const tiempo = setTimeout(
+        () => controlador.abort(), 10000
+    );
 
     try {
         const respuesta = await fetch("/api/alertas", {
@@ -45,33 +100,54 @@ boton.addEventListener("click", async () => {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                dispositivo: "pulsera-demo-001"
-            })
+                dispositivo: DISPOSITIVO,
+                evento_id: eventoId
+            }),
+            signal: controlador.signal
         });
 
-        if (!respuesta.ok) {
+        if (![200, 201].includes(respuesta.status)) {
             throw new Error("Error al registrar");
         }
 
         const alerta = await respuesta.json();
 
+        if (
+            !alerta ||
+            alerta.evento_id !== eventoId ||
+            alerta.dispositivo !== DISPOSITIVO ||
+            !Number.isInteger(alerta.id) ||
+            alerta.id <= 0
+        ) {
+            throw new Error("Confirmación inválida");
+        }
+
+        if (localStorage.getItem(CLAVE_EVENTO) === eventoId) {
+            localStorage.removeItem(CLAVE_EVENTO);
+        }
+
         estado.textContent = "SOLICITUD REGISTRADA";
+        estado.classList.remove("pendiente");
 
         mensaje.textContent =
             "Alerta #" + alerta.id +
             " guardada. No se enviaron avisos reales.";
 
+        volver.textContent = "VOLVER AL INICIO";
         volver.hidden = false;
 
     } catch (error) {
         estado.textContent = "REGISTRO NO CONFIRMADO";
 
         mensaje.textContent =
-            "Revisá los registros antes de repetir la solicitud.";
+            "La solicitud sigue guardada. Volvé al inicio para reintentar.";
 
+        volver.textContent = "VOLVER PARA REINTENTAR";
         volver.hidden = false;
-    }
 
+    } finally {
+        clearTimeout(tiempo);
+    }
 });
 
 
