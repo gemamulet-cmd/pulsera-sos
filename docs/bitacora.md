@@ -140,3 +140,15 @@ del prototipo de software en entorno local.
 
 Resultado: integración local funcional del simulador,
 backend, bases de datos y panel familiar.
+## Jornada 3 - 23/12/2026
+
+### Auditoría y aseguramiento de calidad
+
+- Revisión integral del prototipo de software.
+- Corrección del defecto SIM-03.
+- Implementación de pruebas automatizadas con unittest.
+- Uso de bases de datos temporales para pruebas.
+- Validación de migraciones SQLite.
+- Corrección de advertencias de Python y Pylance.
+
+Resultado: 2 pruebas automatizadas aprobadas.

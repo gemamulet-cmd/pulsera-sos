@@ -7,7 +7,9 @@ from cola import (
     crear_cola,
     guardar_pendiente,
     listar_pendientes,
-    eliminar_pendiente
+    eliminar_pendiente,
+    marcar_rechazada,
+    listar_rechazadas
 )
 
 API_URL = "http://127.0.0.1:5000/api/alertas"
@@ -44,11 +46,13 @@ def enviar_alerta(datos):
             return "confirmada"
 
     except HTTPError as error:
-        print("Error del servidor:", error.code)
+        codigo = error.code
+        error.close()
 
-        if 400 <= error.code < 500 and error.code not in (408, 429):
+        print("Error del servidor:", codigo)
+
+        if 400 <= codigo < 500 and codigo not in (408, 429):
             return "rechazada"
-
     except (URLError, OSError, ValueError):
         print("No se pudo confirmar el envío.")
 
@@ -93,13 +97,18 @@ def procesar_cola():
                 eliminar_pendiente(datos["evento_id"])
 
             elif resultado == "rechazada":
-                print("Alerta conservada. Requiere revisión.")
-                return
+                marcar_rechazada(datos["evento_id"])
+                print("Alerta rechazada. Requiere revisión.")
+                print("Evento:", datos["evento_id"])
 
         if listar_pendientes():
             print("Reintentando en 5 segundos...")
             time.sleep(5)
 
+    rechazadas = listar_rechazadas()
+
+    if rechazadas:
+        print("Alertas que requieren revisión:", len(rechazadas))
 
 if __name__ == "__main__":
     try:
