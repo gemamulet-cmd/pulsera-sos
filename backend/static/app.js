@@ -49,8 +49,9 @@ async function verificarServidor() {
         estado.classList.add("pendiente");
 
         mensaje.textContent = pendiente
-            ? "La solicitud sigue guardada. Actualizá la página."
-            : "Servidor no disponible. Actualizá la página.";
+            ? "La solicitud sigue guardada. Presioná SOS para reintentar."
+            : "Podés presionar SOS para guardar la solicitud y reintentar después.";
+        boton.disabled = false;
     }
 }
 
@@ -60,14 +61,33 @@ boton.addEventListener("click", async () => {
 
     boton.disabled = true;
 
-    let eventoId;
+    let evento;
+    let guardado;
 
     try {
-        eventoId = localStorage.getItem(CLAVE_EVENTO);
+        guardado = localStorage.getItem(CLAVE_EVENTO);
 
-        if (!eventoId) {
-            eventoId = crypto.randomUUID();
-            localStorage.setItem(CLAVE_EVENTO, eventoId);
+        if (!guardado) {
+            evento = {
+                evento_id: crypto.randomUUID(),
+                fecha_evento: new Date().toISOString()
+            };
+            guardado = JSON.stringify(evento);
+            localStorage.setItem(CLAVE_EVENTO, guardado);
+        } else if (/^[A-Za-z0-9_-]{1,100}$/.test(guardado)) {
+            // Pendiente anterior a CON-02: no conocemos su activación.
+            evento = { evento_id: guardado, fecha_evento: null };
+        } else {
+            evento = JSON.parse(guardado);
+            if (
+                !evento ||
+                typeof evento.evento_id !== "string" ||
+                !/^[A-Za-z0-9_-]{1,100}$/.test(evento.evento_id) ||
+                !(evento.fecha_evento === null ||
+                  typeof evento.fecha_evento === "string")
+            ) {
+                throw new Error("Solicitud pendiente inválida");
+            }
         }
 
     } catch (error) {
@@ -101,7 +121,8 @@ boton.addEventListener("click", async () => {
             },
             body: JSON.stringify({
                 dispositivo: DISPOSITIVO,
-                evento_id: eventoId
+                evento_id: evento.evento_id,
+                fecha_evento: evento.fecha_evento
             }),
             signal: controlador.signal
         });
@@ -114,7 +135,7 @@ boton.addEventListener("click", async () => {
 
         if (
             !alerta ||
-            alerta.evento_id !== eventoId ||
+            alerta.evento_id !== evento.evento_id ||
             alerta.dispositivo !== DISPOSITIVO ||
             !Number.isInteger(alerta.id) ||
             alerta.id <= 0
@@ -122,7 +143,7 @@ boton.addEventListener("click", async () => {
             throw new Error("Confirmación inválida");
         }
 
-        if (localStorage.getItem(CLAVE_EVENTO) === eventoId) {
+        if (localStorage.getItem(CLAVE_EVENTO) === guardado) {
             localStorage.removeItem(CLAVE_EVENTO);
         }
 

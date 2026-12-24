@@ -33,8 +33,9 @@ def crear_tabla():
             "responsable_nombre": "TEXT",
             "fecha_atencion": "TEXT",
             "fecha_en_camino": "TEXT",
-           "fecha_resolucion": "TEXT",
-"evento_id": "TEXT"
+            "fecha_resolucion": "TEXT",
+            "evento_id": "TEXT",
+            "fecha_evento": "TEXT"
         }
 
         existentes = {
@@ -58,7 +59,7 @@ def crear_tabla():
 
 
 def registrar_alerta(dispositivo, fecha, ubicacion=None,
-                     evento_id=None):
+                     evento_id=None, fecha_evento=None):
 
     ubicacion = ubicacion or {}
 
@@ -85,9 +86,10 @@ def registrar_alerta(dispositivo, fecha, ubicacion=None,
                     fecha_ubicacion,
                     precision_m,
                     origen_ubicacion,
-                    evento_id
+                    evento_id,
+                    fecha_evento
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 dispositivo,
                 fecha,
@@ -97,7 +99,8 @@ def registrar_alerta(dispositivo, fecha, ubicacion=None,
                 ubicacion.get("fecha_ubicacion"),
                 ubicacion.get("precision_m"),
                 ubicacion.get("origen_ubicacion"),
-                evento_id
+                evento_id,
+                fecha_evento
             ))
 
             alerta = conexion.execute("""
@@ -259,4 +262,4 @@ def actualizar_estado_alerta(
                 WHERE id = ?
             """, (id_alerta,)).fetchone()
 
-            return dict(resultado), None        
+            return dict(resultado), None

@@ -9,6 +9,9 @@ let enviando = false;
 let actualizando = false;
 
 function formatoFecha(fecha) {
+    if (!fecha || Number.isNaN(new Date(fecha).getTime())) {
+        return "No disponible";
+    }
     return new Date(fecha).toLocaleString("es-AR", {
         hourCycle: "h23"
     });
@@ -188,7 +191,13 @@ tarjeta.className = "tarjeta alerta alerta-" + alerta.estado;
             titulo.textContent = "Alerta SOS #" + alerta.id;
 
             const fecha = document.createElement("p");
-            fecha.textContent = formatoFecha(alerta.fecha);
+            fecha.className = "fecha-recepcion";
+            fecha.textContent = "Recepción por el servidor: " + formatoFecha(alerta.fecha);
+
+            const activacion = document.createElement("p");
+            activacion.className = "fecha-evento";
+            activacion.textContent = "Activación según el dispositivo: " +
+                formatoFecha(alerta.fecha_evento);
 
             const situacion = document.createElement("p");
 situacion.className = "estado-alerta";
@@ -223,7 +232,7 @@ if (tieneUbicacion) {
 }
 
 tarjeta.append(
-    titulo, fecha, situacion, responsable, ubicacion
+    titulo, activacion, fecha, situacion, responsable, ubicacion
 );
 
 if (tieneUbicacion) {

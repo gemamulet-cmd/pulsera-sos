@@ -94,11 +94,33 @@ def crear_alerta():
         else:
             advertencia = "Formato de ubicación inválido"
 
+    fecha_evento = None
+    recibida_fecha = datos.get("fecha_evento")
+    if recibida_fecha is not None:
+        try:
+            # ISO 8601: fecha calendario y hora con zona explícita.
+            if not isinstance(recibida_fecha, str) or not re.fullmatch(
+                r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}"
+                r"(?::[0-9]{2}(?:[.,][0-9]+)?)?"
+                r"(?:Z|[+-][0-9]{2}:[0-5][0-9])",
+                recibida_fecha
+            ):
+                raise ValueError("Fecha sin formato ISO 8601 con zona")
+            fecha_evento = datetime.fromisoformat(recibida_fecha).astimezone(
+                timezone.utc
+            ).isoformat()
+        except (ValueError, OverflowError):
+            aviso_fecha = "Fecha de evento inválida: se requiere ISO 8601 con zona horaria"
+            advertencia = (
+                f"{advertencia}; {aviso_fecha}" if advertencia else aviso_fecha
+            )
+
     alerta, creada = registrar_alerta(
         dispositivo,
         fecha,
         ubicacion,
-        evento_id
+        evento_id,
+        fecha_evento
     )
 
     respuesta = {

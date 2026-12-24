@@ -67,6 +67,17 @@ class TestAlertaWeb(unittest.TestCase):
                                     ruta.request.post_data_json
                                 )
 
+                                # Identificador y fecha ya deben estar persistidos
+                                # antes de permitir que la solicitud llegue al servidor.
+                                self.assertEqual(
+                                    pagina.evaluate(
+                                        "clave => JSON.parse(localStorage.getItem(clave))",
+                                        "sos-pendiente-pulsera-demo-001"
+                                    ),
+                                    {"evento_id": solicitudes[-1]["evento_id"],
+                                     "fecha_evento": solicitudes[-1]["fecha_evento"]}
+                                )
+
                                 respuesta = ruta.fetch()
                                 codigos.append(respuesta.status)
 
@@ -105,10 +116,11 @@ class TestAlertaWeb(unittest.TestCase):
 
                             self.assertEqual(
                                 pagina.evaluate(
-                                    "clave => localStorage.getItem(clave)",
+                                    "clave => JSON.parse(localStorage.getItem(clave))",
                                     clave
                                 ),
-                                evento_original
+                                {"evento_id": evento_original,
+                                 "fecha_evento": solicitudes[0]["fecha_evento"]}
                             )
 
                             print("PASS: alerta guardada sin confirmacion")
@@ -128,6 +140,11 @@ class TestAlertaWeb(unittest.TestCase):
                             )
 
                             self.assertEqual(codigos, [201, 200])
+
+                            self.assertEqual(
+                                solicitudes[1]["fecha_evento"],
+                                solicitudes[0]["fecha_evento"]
+                            )
 
                             self.assertEqual(
                                 solicitudes[1]["evento_id"],

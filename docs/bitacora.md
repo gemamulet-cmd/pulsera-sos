@@ -209,3 +209,39 @@ ya que el Python global no tiene Playwright instalado.
   en 12.560 segundos, con bases temporales.
 - Evidencia ampliada en tests/pruebas-api.md. El usuario autorizó commit
   y push de los cuatro archivos tras estas verificaciones. Sin avanzar a CON-02.
+
+### CON-02 — Fecha de activación y recepción
+
+Trabajo iniciado desde aa7ae2f por autorización del usuario.
+
+- Agregada fecha_evento nullable mediante migración compatible e idempotente;
+  los registros anteriores conservan sus datos y quedan con fecha_evento null.
+- Conservada fecha como recepción original del servidor. Los reintentos
+  devuelven el registro existente sin actualizar ninguna de las dos fechas.
+- Validación de fecha calendario ISO 8601 extendida con zona explícita y
+  normalización a UTC. Fechas inválidas no pierden el SOS: se guarda null
+  y se informa una advertencia específica, acumulable con la de ubicación.
+- Simulador y navegador generan fecha_evento al activar SOS y la persisten
+  junto al identificador antes del envío. El navegador admite pendientes
+  antiguos sin fecha y permite guardar SOS cuando falla la consulta de salud.
+- Panel familiar con activación según dispositivo y recepción por servidor,
+  en horario local del navegador. Reloj del dispositivo solo informativo;
+  se conserva el orden por estado e ID y se muestran fechas desconocidas
+  como No disponible.
+- UI-08 mantiene sus comprobaciones de duplicados y ahora también verifica
+  persistencia previa al POST y conservación de fecha tras respuesta perdida.
+- Agregadas 13 pruebas de backend, migración, simulador y navegador.
+
+Verificación final del 23/12/2026:
+
+- Suite completa en .venv: 27 pruebas aprobadas en 21.193 segundos
+  (14 anteriores y 13 nuevas), con SQLite temporal exclusivamente.
+- Pyright de todo el proyecto: 0 errores, 0 advertencias y 0 informaciones.
+  Se corrigió un diagnóstico inicial de variable posiblemente no inicializada
+  en una prueba nueva, sin silenciarlo.
+- git diff --check sin errores.
+- Evidencia, decisiones de formato, limitaciones offline y matriz de pruebas
+  en tests/pruebas-api.md, sección CON-02.
+
+La migración real no se ejecutó. Sin commit ni push de CON-02. No se avanzó
+a seguridad, hardware ni aplicación móvil.

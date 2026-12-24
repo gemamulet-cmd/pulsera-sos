@@ -150,3 +150,103 @@ OK
 ```
 
 Código de salida 0; se mantuvo el uso de bases temporales.
+
+## Evidencia de CON-02 — 23/12/2026
+
+Base de trabajo: commit `aa7ae2f`. Estado: implementado y verificado
+localmente; sin commit ni push de CON-02.
+
+### Contrato y decisiones
+
+- `fecha` conserva su significado: recepción original por el servidor, en UTC.
+- `fecha_evento` es la activación informada por el dispositivo, normalizada
+  a UTC. Se agrega como columna TEXT nullable mediante la migración
+  idempotente existente en `crear_tabla()`, sin rellenar registros históricos.
+- El perfil ISO 8601 admitido usa fecha calendario extendida
+  `AAAA-MM-DDTHH:MM[:SS[.fracción]]` y zona obligatoria `Z` o `±HH:MM`.
+  También admite coma decimal. Se validan calendario, hora y desplazamiento;
+  fechas imposibles o cuya conversión desborda el rango de datetime no se guardan.
+  Ejemplo: `2026-12-23T09:30:00-03:00` se guarda como
+  `2026-12-23T12:30:00+00:00`.
+- Campo omitido o null: `fecha_evento: null`, sin advertencia ni fecha inventada.
+- Fecha inválida: el SOS se registra con fecha_evento null y advertencia
+  `Fecha de evento inválida: se requiere ISO 8601 con zona horaria`.
+  Si hay un problema de ubicación, se conservan ambos avisos separados por `; `.
+- Se mantiene CON-01: mismos campos al crear/repetir, HTTP 201/200,
+  `repetida: false/true` y `advertencia` string o null.
+  La advertencia describe la solicitud actual; la fila devuelta es la persistida.
+- El reintento no actualiza ninguna columna, incluso si propone otra fecha
+  o intenta completar una fecha histórica desconocida.
+- El simulador genera la fecha en activar_sos() y guarda el JSON completo
+  en su cola antes del envío. El esquema de cola no requiere cambios.
+- El navegador conserva la clave `sos-pendiente-pulsera-demo-001`, pero las
+  activaciones nuevas guardan `{evento_id, fecha_evento}` como un único JSON
+  antes del POST. Un pendiente antiguo que contiene solo el ID se reenvía
+  con fecha_evento null. Solo se elimina tras confirmación válida y si el valor
+  almacenado sigue siendo el mismo. Un pendiente corrupto no se sobrescribe.
+- El botón SOS se habilita también cuando falla la consulta de salud, para
+  guardar la activación sin conexión. Los reintentos se realizan al volver
+  al inicio y pulsar SOS. Esto requiere tener la página cargada: no se añadió
+  un service worker ni capacidad de cargar por primera vez la web sin conexión.
+- El panel distingue activación según dispositivo y recepción por servidor,
+  ambas mostradas en la zona local del navegador. Una fecha desconocida se
+  muestra como `No disponible`, nunca como 1970. La hora del dispositivo es
+  informativa y puede ser incorrecta; no modifica la prioridad por estado e ID.
+
+### Pruebas nuevas
+
+| Archivo / prueba | Evidencia | Resultado |
+|---|---|---|
+| test_fecha_evento.py / test_normalizacion_zonas_horarias | Z, -03:00, +05:30, +14:00 y hora sin segundos convergen al mismo UTC. | PASS |
+| test_fecha_evento.py / test_fracciones_y_cambio_de_dia | Milisegundos y conversión al día siguiente. | PASS |
+| test_fecha_evento.py / test_fechas_invalidas_no_pierden_emergencia | 15 entradas inválidas, incluyendo sin zona, tipos incorrectos, fechas imposibles y desbordamientos; 201/200 uniformes y null persistido. | PASS |
+| test_fecha_evento.py / test_advertencias_fecha_y_ubicacion_se_conservan | Conserva simultáneamente ambos avisos. | PASS |
+| test_fecha_evento.py / test_solicitudes_anteriores_y_null | Clientes anteriores y null explícito; un reintento nuevo no completa la fecha histórica. | PASS |
+| test_fecha_evento.py / test_reintento_no_modifica_ninguna_fecha | Recepción controlada distinta de activación; reintentos con fecha distinta, omitida o inválida no cambian SQLite. | PASS |
+| test_fecha_evento.py / test_migracion_compatible_sin_perdida | Base temporal antigua conserva ID, recepción, estado, responsable, atención y coordenadas; segunda migración sin cambios y nuevas inserciones correctas. | PASS |
+| test_fecha_evento.py / test_simulador_sin_conexion_reapertura_y_envio_posterior | Activación con reloj controlado, fallo de red simulado, reapertura de cola, envío HTTP posterior y repetición sin duplicar. | PASS |
+| test_fecha_evento_web.py / test_activacion_offline_persiste_fecha_e_id_antes_del_envio | Salud inaccesible, navegador offline, guardado local, reconexión, recarga con reloj distinto y envío de los valores originales. | PASS |
+| test_fecha_evento_web.py / test_pendientes_anteriores_sin_fecha_y_sin_duplicados | ID antiguo pendiente y otro ya recibido: 201/200, null y limpieza tras confirmación. | PASS |
+| test_fecha_evento_web.py / test_no_envia_si_no_puede_persistir_fecha_e_id | Fallo de localStorage impide el POST y no crea filas. | PASS |
+| test_fecha_evento_web.py / test_pendiente_corrupto_no_se_reemplaza | No sobrescribe ni envía el pendiente corrupto. | PASS |
+| test_fecha_evento_web.py / test_panel_distingue_fechas_y_no_prioriza_reloj_dispositivo | Horas locales diferenciadas, null visible y fecha de 2099 sin alterar prioridad. | PASS |
+
+Se conservaron las 14 pruebas anteriores. En UI-08 se actualizó la lectura
+de localStorage al formato JSON y se reforzó la prueba: comprueba que ID y
+fecha están persistidos antes de dejar pasar cada POST, y que la fecha no
+cambia después de una respuesta perdida. Se mantienen las comprobaciones
+de ID, códigos 201/200/201, cantidad de registros y nueva emergencia independiente.
+
+### Ejecución final
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+```text
+Ran 27 tests in 21.193s
+
+OK
+```
+
+14 pruebas de regresión y 13 nuevas; código de salida 0. Las pruebas web
+usan Playwright y Chrome headless, y comprueban que no haya errores de página.
+
+```powershell
+.\.venv\Scripts\python.exe -m pyright --pythonpath .\.venv\Scripts\python.exe
+```
+
+```text
+0 errors, 0 warnings, 0 informations
+```
+
+Pyright se ejecutó sobre el proyecto completo. Inicialmente detectó una
+variable posiblemente no inicializada en la prueba nueva de compatibilidad;
+se corrigió explícitamente, sin desactivar diagnósticos. `git diff --check`
+también quedó sin errores tras limpiar espacios al final de una línea.
+
+Todas las conexiones SQLite de las pruebas apuntaron a TemporaryDirectory
+mediante parches de DB_PATH. No se ejecutó el arranque de la aplicación
+contra la base real ni se aplicó allí la migración. Los logs incluyen el
+400 esperado de SIM-03 y 404 de favicon.ico (recurso no existente); no
+representan fallos de las pruebas ni se ocultaron advertencias.

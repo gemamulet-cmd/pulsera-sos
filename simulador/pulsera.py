@@ -1,6 +1,7 @@
 import json
 import time
 from uuid import uuid4
+from datetime import datetime, timezone
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 from cola import (
@@ -65,6 +66,7 @@ def activar_sos():
     datos = {
         "dispositivo": DISPOSITIVO,
         "evento_id": evento_id,
+        "fecha_evento": datetime.now(timezone.utc).isoformat(),
         "ubicacion": {
             "latitud": -31.54,
             "longitud": -68.53,
