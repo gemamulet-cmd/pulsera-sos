@@ -67,8 +67,10 @@ def crear_alerta():
             precision = recibida.get("precision_m")
 
             if (
-                type(latitud) in (int, float)
-                and type(longitud) in (int, float)
+                isinstance(latitud, (int, float))
+                and not isinstance(latitud, bool)
+                and isinstance(longitud, (int, float))
+                and not isinstance(longitud, bool)
                 and -90 <= latitud <= 90
                 and -180 <= longitud <= 180
             ):
@@ -78,7 +80,8 @@ def crear_alerta():
                     "fecha_ubicacion": fecha,
                     "precision_m": (
                         precision
-                        if type(precision) in (int, float)
+                        if isinstance(precision, (int, float))
+                        and not isinstance(precision, bool)
                         and 0 <= precision < float("inf")
                         else None
                     ),
@@ -92,29 +95,19 @@ def crear_alerta():
             advertencia = "Formato de ubicación inválido"
 
     alerta, creada = registrar_alerta(
-    dispositivo, fecha, ubicacion, evento_id
+        dispositivo,
+        fecha,
+        ubicacion,
+        evento_id
     )
 
-    if not creada:
-        return jsonify({
-            **alerta,
-            "repetida": True
-        }), 200
-
     respuesta = {
-        "id": alerta["id"],
-        "dispositivo": dispositivo,
-        "fecha": alerta["fecha"],
-        "estado": alerta["estado"],
-        "evento_id": evento_id,
-        "repetida": False,
-        **ubicacion
+        **alerta,
+        "repetida": not creada,
+        "advertencia": advertencia
     }
 
-    if advertencia:
-        respuesta["advertencia"] = advertencia
-
-    return jsonify(respuesta), 201
+    return jsonify(respuesta), 201 if creada else 200
 
 @app.route("/api/alertas", methods=["GET"])
 def obtener_alertas():
@@ -200,9 +193,13 @@ def crear_contacto():
     nombre = datos.get("nombre")
     telefono = datos.get("telefono")
 
-    if not all(
-        isinstance(valor, str) and valor.strip()
-        for valor in (dispositivo, nombre, telefono)
+    if (
+        not isinstance(dispositivo, str)
+        or not dispositivo.strip()
+        or not isinstance(nombre, str)
+        or not nombre.strip()
+        or not isinstance(telefono, str)
+        or not telefono.strip()
     ):
         return jsonify({
             "error": "Todos los campos son obligatorios"

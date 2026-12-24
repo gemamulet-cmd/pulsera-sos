@@ -161,3 +161,51 @@ Resultado: 2 pruebas automatizadas aprobadas.
 - Ejecución conjunta de pruebas de regresión.
 
 Resultado: 3 pruebas automatizadas aprobadas.
+
+### Verificación de CON-01
+
+- Conservados los cambios locales de unificación de respuestas de alertas.
+- Creación: HTTP 201 y `repetida: false`; repetición: HTTP 200 y
+  `repetida: true`. Ambas respuestas incluyen los campos de SQLite y
+  `advertencia` (null si no corresponde).
+- Los datos de la alerta se obtienen del registro persistido, incluso si
+  el reintento cambia la ubicación o la alerta ya tiene seguimiento.
+  `advertencia` describe la ubicación recibida en la solicitud actual;
+  no es un campo persistido ni modifica la alerta existente.
+- Corregida la indentación de validaciones y restaurados los límites
+  inclusivos de latitud [-90, 90] y longitud [-180, 180]. Se excluyen
+  booleanos y valores no finitos. La precisión inválida queda en null
+  sin descartar coordenadas válidas, conservando el comportamiento previo.
+- Revisadas las validaciones de contactos sin necesidad de cambiarlas.
+- Ampliado test_contrato_api.py de 3 a 11 pruebas, con subcasos para
+  coordenadas, precisión, contactos y conservación del seguimiento.
+- Todas las pruebas usan bases temporales; no se modificaron registros reales.
+
+Validación ejecutada el 23/12/2026:
+
+- `python -m unittest discover -s tests -p test_contrato_api.py -v`:
+  inicialmente 1 fallo de 3 (latitud 999 aceptada); tras la corrección,
+  11 pruebas aprobadas.
+- `python -m unittest discover -s tests -v`: el Python global no pudo
+  importar Playwright; 13 pruebas aprobadas y 1 error de importación.
+- `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`:
+  14 pruebas aprobadas, incluidas SIM-03, migración de cola y UI-08
+  con Playwright/Chrome.
+- `git diff --check`: sin errores de espacios.
+
+CON-01 verificado. Sin commit ni push. No se avanzó a otros defectos.
+Las pruebas manuales y la integración móvil/hardware quedan fuera de
+esta verificación. Para ejecutar toda la suite se debe usar `.venv`,
+ya que el Python global no tiene Playwright instalado.
+
+### Revisión de tipos y cierre autorizado de CON-01
+
+- Reproducidos con Pyright los tres diagnósticos de `strip()` sobre posibles
+  None en crear_contacto() de HEAD, usando una copia temporal.
+- Reemplazada la validación mediante all() por comprobaciones explícitas
+  de tipo y contenido, conservando el comportamiento y sin silenciar avisos.
+- Pyright sobre backend/app.py corregido: 0 errores y 0 advertencias.
+- Nueva ejecución de la suite completa en .venv: 14 pruebas aprobadas
+  en 12.560 segundos, con bases temporales.
+- Evidencia ampliada en tests/pruebas-api.md. El usuario autorizó commit
+  y push de los cuatro archivos tras estas verificaciones. Sin avanzar a CON-02.
