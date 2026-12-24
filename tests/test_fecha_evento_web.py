@@ -18,9 +18,12 @@ from app import app
 
 CLAVE = "sos-pendiente-pulsera-demo-001"
 
+from seguridad_helpers import configurar, autenticar_navegador
+
 
 class TestFechaEventoWeb(unittest.TestCase):
     def setUp(self):
+        configurar(self, app)
         temporal = TemporaryDirectory()
         self.addCleanup(temporal.cleanup)
         parche = patch.object(database, "DB_PATH", Path(temporal.name) / "web.db")
@@ -39,6 +42,7 @@ class TestFechaEventoWeb(unittest.TestCase):
         self.addCleanup(navegador.close)
         self.contexto = navegador.new_context(timezone_id="America/Argentina/Buenos_Aires")
         self.addCleanup(self.contexto.close)
+        autenticar_navegador(self.contexto, self.url)
         self.pagina = self.contexto.new_page()
         self.errores = []
         self.pagina.on("pageerror", lambda error: self.errores.append(str(error)))

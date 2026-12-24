@@ -1,4 +1,4 @@
-const dispositivo = "pulsera-demo-001";
+const dispositivo = document.body.dataset.dispositivo;
 
 const estado = document.getElementById("estado-panel");
 const historial = document.getElementById("historial-alertas");
@@ -32,7 +32,7 @@ async function atenderAlerta(idAlerta) {
     mensaje.textContent = "Registrando atención...";
 
     try {
-        const respuesta = await fetch(
+        const respuesta = await sosFetch(
             `/api/alertas/${idAlerta}/atender`,
             {
                 method: "PATCH",
@@ -87,7 +87,7 @@ async function cambiarEstado(idAlerta, nuevoEstado) {
     enviando = true;
 
     try {
-        const respuesta = await fetch(
+        const respuesta = await sosFetch(
             `/api/alertas/${idAlerta}/estado`,
             {
                 method: "PATCH",
@@ -126,8 +126,8 @@ async function actualizarPanel() {
     try {
         const [respuestaAlertas, respuestaContactos] =
             await Promise.all([
-                fetch("/api/alertas"),
-                fetch("/api/contactos?dispositivo=" + dispositivo)
+                sosFetch("/api/alertas"),
+                sosFetch("/api/contactos?dispositivo=" + dispositivo)
             ]);
 
         if (!respuestaAlertas.ok || !respuestaContactos.ok) {
@@ -169,7 +169,7 @@ const alertas = registros
             new Option("Seleccioná un contacto", "")
         );
 
-        contactos.forEach(contacto => {
+        contactos.filter(contacto => contacto.id === Number(document.body.dataset.contacto)).forEach(contacto => {
             familiar.add(
                 new Option(contacto.nombre, contacto.id)
             );

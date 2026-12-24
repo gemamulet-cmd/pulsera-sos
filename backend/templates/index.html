@@ -8,11 +8,13 @@
     <link rel="stylesheet"
           href="{{ url_for('static', filename='estilos.css') }}">
 
+    <script defer src="{{ url_for('static', filename='sesion.js') }}"></script>
     <script defer
             src="{{ url_for('static', filename='app.js') }}"></script>
 </head>
 
-<body>
+<body data-dispositivo="{{ dispositivo }}" data-contacto="{{ contacto_id or '' }}">
+    {% include "sesion.html" %}
     <main class="contenedor">
 
         <h1>PULSERA SOS</h1>
@@ -35,14 +37,14 @@
         </button>
 
         <div id="menu">
-            <a class="boton-secundario" href="/contactos">
+            <a class="boton-secundario" href="/contactos?dispositivo={{ dispositivo | urlencode }}">
     MIS CONTACTOS
 </a>
 
             <button class="boton-secundario" disabled>
                 CONFIGURACIÓN
             </button>
-            <a class="boton-secundario" href="/panel">
+            <a class="boton-secundario" href="/panel?dispositivo={{ dispositivo | urlencode }}">
                 PANEL FAMILIAR (DEMO)
                 </a>
             <p>Funciones en desarrollo</p>

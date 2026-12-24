@@ -1,9 +1,10 @@
 
 import sqlite3
+import os
 from pathlib import Path
 from contextlib import closing
 
-DB_PATH = Path(__file__).parent / "pulsera_sos.db"
+DB_PATH = Path(os.environ.get("SOS_DB_PATH", str(Path(__file__).parent / "pulsera_sos.db")))
 
 
 def conectar():
@@ -110,13 +111,24 @@ def registrar_alerta(dispositivo, fecha, ubicacion=None,
 
             return dict(alerta), True
 
-def listar_alertas():
+def listar_alertas(dispositivos=None):
     with closing(conectar()) as conexion:
-        cursor = conexion.execute("""
-            SELECT * FROM alertas ORDER BY id DESC
-        """)
+        if dispositivos is None:
+            cursor = conexion.execute("SELECT * FROM alertas ORDER BY id DESC")
+        else:
+            marcas = ",".join("?" for _ in dispositivos)
+            cursor = conexion.execute(
+                f"SELECT * FROM alertas WHERE dispositivo IN ({marcas}) ORDER BY id DESC",
+                tuple(dispositivos),
+            )
 
         return [dict(fila) for fila in cursor.fetchall()]
+
+
+def obtener_alerta(id_alerta):
+    with closing(conectar()) as conexion:
+        fila = conexion.execute("SELECT * FROM alertas WHERE id = ?", (id_alerta,)).fetchone()
+        return dict(fila) if fila else None
 
 def crear_tabla_contactos():
     with closing(conectar()) as conexion:

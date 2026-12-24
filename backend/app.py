@@ -1,6 +1,7 @@
 import re
 from sqlite3 import IntegrityError
-from flask import Flask, jsonify, request, render_template
+from flask import Flask, jsonify, request, render_template, g
+from security import instalar_seguridad, dispositivo_permitido
 from datetime import datetime, timezone
 from database import (
     crear_tabla,
@@ -10,12 +11,31 @@ from database import (
     registrar_contacto,
     listar_contactos,
     tomar_alerta,
-    actualizar_estado_alerta
+    actualizar_estado_alerta,
+    obtener_alerta
 )
 app = Flask(__name__)
+instalar_seguridad(app)
+
+
+@app.get("/login")
+def login():
+    return render_template("login.html")
+
+
+def pagina_privada(plantilla):
+    dispositivos = g.usuario["dispositivos"]
+    dispositivo = request.args.get("dispositivo", next(iter(dispositivos)))
+    if dispositivo not in dispositivos:
+        return jsonify(error="Dispositivo no autorizado"), 403
+    return render_template(plantilla, dispositivo=dispositivo,
+                           dispositivos=dispositivos,
+                           contacto_id=dispositivos[dispositivo])
+
+
 @app.route("/")
 def inicio():
-    return render_template("index.html")
+    return pagina_privada("index.html")
 
 @app.route("/api/salud", methods=["GET"])
 def verificar_servidor():
@@ -39,6 +59,8 @@ def crear_alerta():
         return jsonify({"error": "Dispositivo obligatorio"}), 400
 
     dispositivo = dispositivo.strip()
+    if not dispositivo_permitido(dispositivo):
+        return jsonify(error="Dispositivo no autorizado"), 403
     fecha = datetime.now(timezone.utc).isoformat()
 
     evento_id = datos.get("evento_id")
@@ -129,11 +151,27 @@ def crear_alerta():
         "advertencia": advertencia
     }
 
+    if g.dispositivo:
+        # Un reintento de dispositivo no debe revelar el seguimiento familiar.
+        campos = ("id", "dispositivo", "evento_id", "fecha", "fecha_evento",
+                  "latitud", "longitud", "precision_m", "fecha_ubicacion",
+                  "origen_ubicacion", "repetida", "advertencia")
+        respuesta = {campo: respuesta[campo] for campo in campos}
+
     return jsonify(respuesta), 201 if creada else 200
 
 @app.route("/api/alertas", methods=["GET"])
 def obtener_alertas():
-    return jsonify(listar_alertas())
+    return jsonify(listar_alertas(tuple(g.usuario["dispositivos"])))
+
+
+def autorizar_seguimiento(id_alerta, id_contacto):
+    alerta = obtener_alerta(id_alerta)
+    if alerta is None or not dispositivo_permitido(alerta["dispositivo"]):
+        return jsonify(error="Alerta no encontrada"), 404
+    if g.usuario["dispositivos"][alerta["dispositivo"]] != id_contacto:
+        return jsonify(error="Contacto no autorizado para esta sesión"), 403
+    return None
 @app.route("/api/alertas/<int:id_alerta>/atender",
            methods=["PATCH"])
 def atender_alerta(id_alerta):
@@ -148,6 +186,10 @@ def atender_alerta(id_alerta):
         return jsonify({
             "error": "Contacto obligatorio"
         }), 400
+
+    error_acceso = autorizar_seguimiento(id_alerta, id_contacto)
+    if error_acceso is not None:
+        return error_acceso
 
     fecha = datetime.now(timezone.utc).isoformat()
 
@@ -182,6 +224,10 @@ def cambiar_estado_alerta(id_alerta):
 
     if nuevo_estado not in ("en_camino", "resuelta"):
         return jsonify({"error": "Estado inválido"}), 400
+
+    error_acceso = autorizar_seguimiento(id_alerta, id_contacto)
+    if error_acceso is not None:
+        return error_acceso
 
     fecha = datetime.now(timezone.utc).isoformat()
 
@@ -231,6 +277,9 @@ def crear_contacto():
     nombre = nombre.strip()
     telefono = telefono.strip()
 
+    if not dispositivo_permitido(dispositivo):
+        return jsonify(error="Dispositivo no autorizado"), 403
+
     if not re.fullmatch(r"\+[1-9][0-9]{7,14}", telefono):
         return jsonify({
             "error": "Formato de teléfono inválido"
@@ -265,17 +314,21 @@ def obtener_contactos():
             "error": "Dispositivo obligatorio"
         }), 400
 
+    if not dispositivo_permitido(dispositivo):
+        return jsonify(error="Dispositivo no autorizado"), 403
     return jsonify(listar_contactos(dispositivo))
 
 @app.route("/contactos")
 def contactos():
-    return render_template("contactos.html")
+    return pagina_privada("contactos.html")
 
 @app.route("/panel")
 def panel():
-    return render_template("panel.html")
+    return pagina_privada("panel.html")
 
 if __name__ == "__main__":
+    if not app.config["SECURITY_READY"]:
+        raise SystemExit("Configurá las variables SOS antes de iniciar el servidor.")
     crear_tabla()
     crear_tabla_contactos()
     app.run(host="127.0.0.1", port=5000)

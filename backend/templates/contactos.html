@@ -8,12 +8,14 @@
     <link rel="stylesheet"
           href="{{ url_for('static', filename='estilos.css') }}">
 
+    <script defer src="{{ url_for('static', filename='sesion.js') }}"></script>
     <script defer
             src="{{ url_for('static', filename='contactos.js') }}">
     </script>
 </head>
 
-<body>
+<body data-dispositivo="{{ dispositivo }}" data-contacto="{{ contacto_id or '' }}">
+    {% include "sesion.html" %}
     <main class="contenedor">
 
         <h1>MIS CONTACTOS</h1>
@@ -52,7 +54,7 @@
 
         <p id="mensaje-contacto" role="status"></p>
 
-        <a class="boton-secundario" href="/">
+        <a class="boton-secundario" href="/?dispositivo={{ dispositivo | urlencode }}">
             VOLVER AL INICIO
         </a>
 

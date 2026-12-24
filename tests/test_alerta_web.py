@@ -14,8 +14,13 @@ sys.path.insert(0, str(RAIZ / "backend"))
 import database
 from app import app
 
+from seguridad_helpers import configurar, autenticar_navegador
+
 
 class TestAlertaWeb(unittest.TestCase):
+    def setUp(self):
+        configurar(self, app)
+
 
     def test_ui_08(self):
 
@@ -91,6 +96,7 @@ class TestAlertaWeb(unittest.TestCase):
                                 interceptar
                             )
 
+                            autenticar_navegador(pagina.context, url)
                             pagina.goto(url)
 
                             estado = pagina.locator("#estado")

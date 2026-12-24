@@ -36,6 +36,12 @@ solicitar ayuda a través de una aplicación móvil.
 La comunicación móvil y las alertas remotas están
 pendientes de desarrollo.
 
+El prototipo web de Abrazo SOS incorpora autenticación de familiares y
+credenciales independientes por dispositivo (SEC-01). Antes de iniciar el backend,
+consultar la [configuración local aislada, permisos y límites](docs/SEC-01.md).
+Los [resultados de seguridad y regresión](tests/pruebas-seguridad.md) documentan
+la verificación con bases temporales.
+
 ## Simulación
 
 https://wokwi.com/projects/483970294835044353

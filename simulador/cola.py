@@ -1,9 +1,10 @@
 import sqlite3
+import os
 import json
 from pathlib import Path
 from contextlib import closing
 
-DB_PATH = Path(__file__).parent / "pendientes.db"
+DB_PATH = Path(os.environ.get("SOS_QUEUE_DB_PATH", str(Path(__file__).parent / "pendientes.db")))
 
 
 def crear_cola():

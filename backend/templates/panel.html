@@ -8,12 +8,14 @@
     <link rel="stylesheet"
           href="{{ url_for('static', filename='estilos.css') }}">
 
+    <script defer src="{{ url_for('static', filename='sesion.js') }}"></script>
     <script defer
             src="{{ url_for('static', filename='panel.js') }}">
     </script>
 </head>
 
-<body>
+<body data-dispositivo="{{ dispositivo }}" data-contacto="{{ contacto_id or '' }}">
+    {% include "sesion.html" %}
     <main class="contenedor panel">
 
         <h1>PANEL FAMILIAR</h1>
@@ -60,7 +62,7 @@
 
         <p>Los registros no confirman la entrega de avisos.</p>
 
-        <a class="boton-secundario" href="/">
+        <a class="boton-secundario" href="/?dispositivo={{ dispositivo | urlencode }}">
             VOLVER AL INICIO
         </a>
 

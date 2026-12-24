@@ -245,3 +245,54 @@ Verificación final del 23/12/2026:
 
 La migración real no se ejecutó. Sin commit ni push de CON-02. No se avanzó
 a seguridad, hardware ni aplicación móvil.
+
+## Jornada 4 — 24/12/2026 — SEC-01
+
+Retomado desde `3bec265`, rama `seguridad/sec-01`, con árbol inicialmente limpio
+y sin stash. Alcance autorizado: autenticación y autorización del prototipo web
+y simulador. No se avanzó a hardware ni aplicación móvil.
+
+- Inventario y matriz de permisos en `docs/SEC-01.md`.
+- Configuración por variables de entorno, hashes scrypt de Werkzeug, sesiones
+  revocables con expiración absoluta, cookies según entorno y CSRF para escrituras.
+- Familias limitadas a sus dispositivos; seguimiento limitado al contacto
+  configurado y al responsable. Historial y ubicaciones filtrados en el servidor.
+- Credenciales independientes por dispositivo en encabezados HTTP. Comprobante
+  idempotente sin información de seguimiento familiar.
+- Login/logout web, recuperación de pendientes ante 401/403, cierre entre pestañas
+  y preservación de dispositivo seleccionado. Simulador sin reintentos infinitos
+  y sin reenviar credenciales ante redirecciones.
+- Adaptadas las 27 regresiones mediante login y CSRF reales; añadidos casos de
+  seguridad de backend y navegador. Bases exclusivamente temporales en pruebas.
+- Rutas de bases configurables para demostraciones aisladas sin utilizar las reales.
+- Documentados configuración local ficticia, HTTPS, límites de un solo proceso y
+  requisitos pendientes para despliegue. Detalle de archivos y evidencia final
+  en `tests/pruebas-seguridad.md`.
+
+Sin commit, push ni merge. La autorización para esas operaciones sigue pendiente.
+
+Verificación final: 49 pruebas aprobadas en 66.001 s; Pyright sin errores ni
+advertencias; `git diff --check` limpio. SHA-256 de las tres bases reales sin
+cambios. HEAD permanece en `3bec265`.
+
+### Corrección puntual autorizada — timeout de sesión del SOS
+
+- La revisión posterior detectó que `sosFetch()` podía esperar indefinidamente
+  GET `/api/sesion`, fuera del alcance del temporizador del POST.
+- Primero se agregó la prueba de reproducción: 1 fallo en 8.672 s, con la
+  interfaz todavía en REGISTRANDO SOLICITUD tras 10000 ms simulados.
+- Corregidas las esperas para compartir un único límite entre consulta de sesión,
+  envío y lectura del JSON. Se aborta y descarta la consulta de sesión pendiente
+  para permitir reintentar en la misma página.
+- Timeout recupera controles sin cambiar evento, fecha ni dispositivo pendiente.
+  Las respuestas antiguas no afectan al intento posterior; no se confirma sin
+  respuesta válida. No cambian los controles del backend ni de CSRF.
+- Seis casos Playwright nuevos, sin duplicar los anteriores; verificación
+  focalizada: 6 aprobados en 19.138 s. Evidencia en `tests/pruebas-seguridad.md`.
+- Sin commit, push ni merge. Se mantiene pendiente la autorización final.
+
+Verificación final de la corrección: 55 pruebas aprobadas en 81.951 s (49 previas
+y 6 nuevas), Pyright sin errores ni advertencias y `git diff --check` limpio.
+Los hashes de las tres bases reales permanecen intactos. Un bloqueo de procesos
+del sandbox de Windows (1909) ocurrió después de las pruebas; la lectura final
+de evidencia se completó fuera del sandbox con autorización, sin tocar SQLite real.

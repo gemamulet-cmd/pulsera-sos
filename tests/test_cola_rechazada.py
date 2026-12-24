@@ -21,8 +21,13 @@ import cola
 import pulsera
 from app import app
 
+from seguridad_helpers import configurar
+
 
 class TestColaRechazada(unittest.TestCase):
+    def setUp(self):
+        configurar(self, app)
+
 
     def test_sim_03(self):
         invalida = {

@@ -19,9 +19,12 @@ import cola
 import database
 import pulsera
 
+from seguridad_helpers import configurar, cliente_autenticado
+
 
 class TestFechaEvento(unittest.TestCase):
     def setUp(self):
+        configurar(self, backend.app)
         temporal = TemporaryDirectory()
         self.addCleanup(temporal.cleanup)
         for modulo, archivo in ((database, "servidor.db"), (cola, "cola.db")):
@@ -31,7 +34,7 @@ class TestFechaEvento(unittest.TestCase):
         database.crear_tabla()
         database.crear_tabla_contactos()
         cola.crear_cola()
-        self.cliente = backend.app.test_client()
+        self.cliente = cliente_autenticado(backend.app)
 
     def enviar(self, **campos):
         return self.cliente.post("/api/alertas", json={

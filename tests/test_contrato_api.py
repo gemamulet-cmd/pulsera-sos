@@ -10,10 +10,13 @@ sys.path.insert(0, str(RAIZ / "backend"))
 import database
 from app import app
 
+from seguridad_helpers import configurar, cliente_autenticado
+
 
 class TestContratoAPI(unittest.TestCase):
 
     def setUp(self):
+        configurar(self, app)
         temporal = TemporaryDirectory()
         self.addCleanup(temporal.cleanup)
 
@@ -29,7 +32,7 @@ class TestContratoAPI(unittest.TestCase):
         database.crear_tabla()
         database.crear_tabla_contactos()
 
-        self.cliente = app.test_client()
+        self.cliente = cliente_autenticado(app)
 
     def verificar_respuestas(self, datos, advertencia=None):
 

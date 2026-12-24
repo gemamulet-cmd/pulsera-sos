@@ -1,0 +1,9 @@
+<nav aria-label="Sesión y dispositivo">
+    <p>Dispositivo: {{ dispositivo }}</p>
+    {% for id in dispositivos %}
+    <a href="/?dispositivo={{ id | urlencode }}">{{ id }}</a>
+    {% endfor %}
+    <button id="cerrar-sesion" type="button" class="boton-secundario">CERRAR SESIÓN</button>
+    <a href="/login?dispositivo={{ dispositivo | urlencode }}">INICIAR SESIÓN NUEVAMENTE</a>
+    <p id="estado-sesion" role="status"></p>
+</nav>

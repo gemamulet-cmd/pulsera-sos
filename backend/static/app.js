@@ -4,7 +4,7 @@ const mensaje = document.getElementById("mensaje");
 const volver = document.getElementById("volver");
 const menu = document.getElementById("menu");
 
-const DISPOSITIVO = "pulsera-demo-001";
+const DISPOSITIVO = document.body.dataset.dispositivo;
 const CLAVE_EVENTO = "sos-pendiente-" + DISPOSITIVO;
 
 
@@ -107,6 +107,7 @@ boton.addEventListener("click", async () => {
     estado.textContent = "REGISTRANDO SOLICITUD";
     mensaje.textContent = "Procesando alerta...";
     menu.hidden = true;
+    volver.hidden = true;
 
     const controlador = new AbortController();
     const tiempo = setTimeout(
@@ -114,7 +115,7 @@ boton.addEventListener("click", async () => {
     );
 
     try {
-        const respuesta = await fetch("/api/alertas", {
+        const respuesta = await sosFetch("/api/alertas", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -127,11 +128,19 @@ boton.addEventListener("click", async () => {
             signal: controlador.signal
         });
 
+        if ([401, 403].includes(respuesta.status)) {
+            estado.textContent = "SESIÓN REQUERIDA";
+            mensaje.textContent = "La solicitud sigue guardada. Iniciá sesión nuevamente para reintentar.";
+            volver.hidden = false;
+            return;
+        }
+
         if (![200, 201].includes(respuesta.status)) {
             throw new Error("Error al registrar");
         }
 
-        const alerta = await respuesta.json();
+        const alerta = await esperarConCancelacion(respuesta.json(), controlador.signal);
+        controlador.signal.throwIfAborted();
 
         if (
             !alerta ||
@@ -161,13 +170,16 @@ boton.addEventListener("click", async () => {
         estado.textContent = "REGISTRO NO CONFIRMADO";
 
         mensaje.textContent =
-            "La solicitud sigue guardada. Volvé al inicio para reintentar.";
+            "La solicitud sigue guardada. Presioná SOS para reintentar.";
 
+        boton.disabled = false;
         volver.textContent = "VOLVER PARA REINTENTAR";
         volver.hidden = false;
 
     } finally {
         clearTimeout(tiempo);
+        boton.classList.remove("procesando");
+        menu.hidden = false;
     }
 });
 

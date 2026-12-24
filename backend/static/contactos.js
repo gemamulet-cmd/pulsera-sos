@@ -1,4 +1,4 @@
-const dispositivo = "pulsera-demo-001";
+const dispositivo = document.body.dataset.dispositivo;
 
 const lista = document.getElementById("lista-contactos");
 const formulario = document.getElementById("formulario-contacto");
@@ -9,7 +9,7 @@ const guardar = document.getElementById("guardar-contacto");
 
 async function cargarContactos() {
     try {
-        const respuesta = await fetch(
+        const respuesta = await sosFetch(
             "/api/contactos?dispositivo=" + dispositivo
         );
 
@@ -53,7 +53,7 @@ formulario.addEventListener("submit", async (evento) => {
     const telefono = document.getElementById("telefono").value;
 
     try {
-        const respuesta = await fetch("/api/contactos", {
+        const respuesta = await sosFetch("/api/contactos", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
