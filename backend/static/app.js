@@ -3,12 +3,13 @@ const estado = document.getElementById("estado");
 const mensaje = document.getElementById("mensaje");
 const volver = document.getElementById("volver");
 const menu = document.getElementById("menu");
+const estadoServidor = document.getElementById("estado-servidor");
 
 const DISPOSITIVO = document.body.dataset.dispositivo;
 const CLAVE_EVENTO = "sos-pendiente-" + DISPOSITIVO;
 
 
-async function verificarServidor() {
+function prepararSolicitud() {
     boton.disabled = true;
 
     let pendiente;
@@ -23,35 +24,34 @@ async function verificarServidor() {
         return;
     }
 
+    estado.textContent = pendiente ? "SOLICITUD PENDIENTE" : "LISTO PARA PEDIR AYUDA";
+    estado.classList.toggle("pendiente", Boolean(pendiente));
+    mensaje.textContent = pendiente
+        ? "Presioná SOS para reintentar la misma solicitud."
+        : "Presioná SOS para guardar y enviar una solicitud de ayuda.";
+    boton.disabled = false;
+}
+
+
+async function verificarServidor() {
+    // Solo informa disponibilidad: nunca gobierna el botón ni el estado del SOS.
+    const controlador = new AbortController();
+    const tiempo = setTimeout(() => controlador.abort(), 3000);
     try {
-        const respuesta = await fetch("/api/salud", {
-            cache: "no-store"
-        });
+        const respuesta = await esperarConCancelacion(fetch("/api/salud", {
+            cache: "no-store", signal: controlador.signal
+        }), controlador.signal);
+        controlador.signal.throwIfAborted();
 
         if (!respuesta.ok) {
             throw new Error("Servidor no disponible");
         }
 
-        if (pendiente) {
-            estado.textContent = "SOLICITUD PENDIENTE";
-            estado.classList.add("pendiente");
-            mensaje.textContent =
-                "Presioná SOS para reintentar la misma solicitud.";
-        } else {
-            estado.textContent = "SERVIDOR ACTIVO";
-            estado.classList.remove("pendiente");
-        }
-
-        boton.disabled = false;
-
+        estadoServidor.textContent = "SERVIDOR DISPONIBLE";
     } catch (error) {
-        estado.textContent = "SIN CONEXIÓN";
-        estado.classList.add("pendiente");
-
-        mensaje.textContent = pendiente
-            ? "La solicitud sigue guardada. Presioná SOS para reintentar."
-            : "Podés presionar SOS para guardar la solicitud y reintentar después.";
-        boton.disabled = false;
+        estadoServidor.textContent = "CONEXIÓN NO CONFIRMADA";
+    } finally {
+        clearTimeout(tiempo);
     }
 }
 
@@ -189,4 +189,5 @@ volver.addEventListener("click", () => {
 });
 
 
+prepararSolicitud();
 verificarServidor();

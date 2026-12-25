@@ -168,3 +168,36 @@ Estas huellas se leen a nivel de archivo, sin abrir SQLite ni ejecutar migracion
 Las tres coincidieron exactamente después de las 49 pruebas iniciales y nuevamente
 después de las 55 pruebas de la corrección del timeout.
 La matriz de permisos y los riesgos de despliegue están en [SEC-01](../docs/SEC-01.md).
+
+## Corrección P1 de salud inicial
+
+Verificación del **25/12/2026**, rama `seguridad/sec-01`, HEAD
+`8f9efbafc49965c0069ced7bab5e482b675c2c3c`. Se conservaron los cambios locales
+pendientes y se completó su revisión, cobertura y documentación.
+
+- Suite completa: **65 pruebas aprobadas en 126.301 s**, salida 0 (55 anteriores
+  y 10 de salud inicial, con subcasos). SQLite temporal y Chrome headless.
+- Pyright: **0 errores, 0 advertencias, 0 informaciones**, salida 0.
+- `git diff --check`: sin errores.
+- Hashes SHA-256 antes y después: las tres bases coinciden exactamente con la
+  tabla anterior; no se abrieron con SQLite ni se ejecutaron migraciones reales.
+- Sin fallos, excepciones no controladas ni `ResourceWarning` en la corrida.
+- Registro completo: `%TEMP%\abrazo-sec01-salud-regresion.txt`.
+
+`test_salud_inicial_web.py` comprueba el límite de 2999/3000 ms, disponibilidad
+normal, activación y recuperación idempotente con salud bloqueada, y respuestas
+tardías durante envío, tras confirmación y después del timeout. También cubre
+almacenamiento no disponible o sin espacio, y salud/sesión simultáneamente sin
+respuesta: recuperación del botón a los diez segundos, pendiente intacto,
+respuesta de salud vencida durante otro intento y reenvío posterior del mismo
+evento y fecha con una sola fila. Se adaptó la regresión offline de fecha para
+consultar el indicador de conexión independiente del estado SOS.
+
+El código local revisado ya incorporaba el plazo acordado de 3000 ms y la
+espera cancelable; no fue necesario reemplazarlo. Se agregó el caso combinado
+y se actualizó la documentación. La evidencia del defecto original permanece
+en [el diagnóstico](defecto-salud-inicial.md), identificado como histórico.
+
+Resultado: P1 corregido y verificado localmente. Integración a `main` pendiente
+de revisión y autorización; no se ejecutaron commit, push ni merge. Pendientes
+de software y límites de despliegue en [SEC-01](../docs/SEC-01.md).

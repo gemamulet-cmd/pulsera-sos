@@ -296,3 +296,23 @@ y 6 nuevas), Pyright sin errores ni advertencias y `git diff --check` limpio.
 Los hashes de las tres bases reales permanecen intactos. Un bloqueo de procesos
 del sandbox de Windows (1909) ocurrió después de las pruebas; la lectura final
 de evidencia se completó fuera del sandbox con autorización, sin tocar SQLite real.
+
+## Jornada 5 — 25/12/2026 — Corrección P1 de salud inicial
+
+Retomada `seguridad/sec-01` en HEAD `8f9efba`, preservando los cambios locales.
+Revisada la separación entre preparación del SOS e indicador de salud: plazo
+de 3 segundos, cancelación y descarte de respuestas tardías. Se conserva el
+timeout integral de 10 segundos del intento SOS y el pendiente hasta confirmar.
+
+Completada la cobertura con salud y sesión sin respuesta simultánea y respuesta
+de salud vencida durante un reintento; recuperación posterior del mismo evento
+sin duplicados. Las 10 pruebas nuevas de salud se suman a las 55 existentes.
+
+Verificación: **65 pruebas aprobadas en 126.301 s**, Pyright con 0 errores,
+0 advertencias y 0 informaciones; `git diff --check` limpio. Los tres SHA-256
+reales coinciden antes y después y con las huellas históricas. Detalle en
+`tests/pruebas-seguridad.md`, sección de corrección P1 de salud inicial.
+
+Actualizados README, diagnóstico histórico, SEC-01, informe de pruebas y esta
+bitácora. Documentados pendientes de integración, despliegue y evolución de
+software. Sin commit, push ni merge; no se avanzó a firmware ni hardware.

@@ -224,6 +224,25 @@ confirme un intento posterior.
 Evidencia roja/verde y seis casos adicionales en
 [pruebas de SEC-01](../tests/pruebas-seguridad.md#corrección-del-timeout-de-sesión).
 
+## Corrección P1: salud inicial independiente del SOS
+
+Revisión del 25/12/2026 sobre HEAD `8f9efba`, conservando el trabajo local.
+La lectura del pendiente y la habilitación del SOS ocurren antes de consultar
+`/api/salud`. El indicador de conexión tiene un plazo de **3 segundos** y nunca
+modifica el botón, mensaje, pendiente ni estado de registro. Un éxito de salud
+solo informa disponibilidad; no confirma una alerta.
+
+Al vencer ese plazo se aborta la consulta y se muestra CONEXIÓN NO CONFIRMADA.
+La espera cancelable descarta respuestas tardías incluso si la promesa de fetch
+se resuelve después de abortar. El intento SOS conserva su presupuesto separado
+de diez segundos para sesión, POST y confirmación, y su reintento explícito.
+Sin servidor se guarda/conserva el pendiente; su registro solo se confirma cuando
+la API vuelve a responder válidamente. Esto requiere una página ya cargada y
+almacenamiento local disponible; no incorpora carga inicial offline.
+
+Evidencia y resultados en [regresión P1](../tests/pruebas-seguridad.md#corrección-p1-de-salud-inicial)
+y [diagnóstico histórico](../tests/defecto-salud-inicial.md).
+
 ## Límites y riesgos pendientes
 
 - Sesiones y límite de intentos son locales a **un proceso**. Este diseño sirve
@@ -252,3 +271,19 @@ Evidencia roja/verde y seis casos adicionales en
   como sistema de emergencias. Hardware y aplicación móvil quedan fuera de SEC-01.
 
 Resultados y evidencia: [pruebas de SEC-01](../tests/pruebas-seguridad.md).
+
+### Pendientes de software antes de integrar o desplegar
+
+- Integración: revisar el diff local y autorizar por separado commit, push y
+  merge a `main`. La corrección P1 no modifica autenticación ni el contrato API.
+- Despliegue: configurar y validar WSGI, HTTPS, proxy de confianza, secretos,
+  permisos de archivos y respaldo/restauración. Las bases reales no se migraron.
+- Escalado: sustituir sesiones y límite de login en memoria por un almacén
+  compartido antes de usar varios procesos o instancias.
+- Evolución funcional: gestión de cuentas y recuperación de acceso, avisos
+  reales y aplicación móvil siguen pendientes; no forman parte de esta corrección.
+- Offline: abrir la aplicación desde cero requiere servidor y login; la
+  conservación local funciona sobre una página cargada y depende del navegador.
+
+Estos pendientes de despliegue y evolución no quedan resueltos por aprobar la
+regresión del prototipo. Firmware y hardware no se abordaron en esta revisión.

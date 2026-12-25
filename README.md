@@ -42,6 +42,11 @@ consultar la [configuración local aislada, permisos y límites](docs/SEC-01.md)
 Los [resultados de seguridad y regresión](tests/pruebas-seguridad.md) documentan
 la verificación con bases temporales.
 
+La comprobación inicial de conexión tiene un límite de 3 segundos y permite
+activar o recuperar SOS sin esperar su respuesta. Cada intento de registro
+dispone de 10 segundos; si no se confirma, conserva el pendiente para reintentar.
+Ver [corrección P1 y evidencia](tests/defecto-salud-inicial.md).
+
 ## Simulación
 
 https://wokwi.com/projects/483970294835044353
